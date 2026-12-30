@@ -1,1 +1,24 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lingvora</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet"><style>*{box-sizing:border-box}body{margin:0;background:url('bg-languages.png') center/cover fixed #04101f;font-family:Cairo;color:#fff;padding:20px;text-align:center}h1{color:#2ee6a8}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:520px;margin:auto}.card{background:rgba(11,44,77,.92);border:2px solid #174a75;border-radius:20px;padding:18px 10px;font-weight:900;cursor:pointer}.card img{width:84px;height:56px;object-fit:cover;border-radius:10px;border:2px solid #fff;display:block;margin:0 auto 10px}.price{color:#ffd84d;font-size:14px}button{margin-top:20px;padding:14px 28px;border:0;border-radius:14px;background:#25b7ff;font-family:Cairo;font-weight:900;font-size:17px}</style></head><body><h1>اختار لغتك 🌍</h1><p>أول درس مجاناً، وكل لغة باشتراك لوحدها 99 جنيه</p><div class="grid" id="g"></div><button onclick="location.href='settings.html'">⚙️ الإعدادات وتغيير لغة التطبيق</button><script>let L=[['gb','الإنجليزية','english'],['fr','الفرنسية','french'],['de','الألمانية','german'],['es','الإسبانية','spanish'],['it','الإيطالية','italian'],['cn','الصينية','chinese'],['jp','اليابانية','japanese'],['kr','الكورية','korean'],['tr','التركية','turkish'],['ru','الروسية','russian']];g.innerHTML=L.map(x=>`<div class="card" onclick="openLang('${x[2]}','${x[1]}')"><img src="https://flagcdn.com/w160/${x[0]}.png" alt="${x[1]}">${x[1]}<div class="price">🔒 99 جنيه / شهر</div></div>`).join('');function openLang(id,name){localStorage.setItem('lang',id);localStorage.setItem('langName',name);location.href='english.html'}</script></body></html>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lingvora - Languages</title>
+<style>body{font-family:sans-serif;color:#fff;margin:0;padding:20px;padding-bottom:90px;background:url('bg-languages.png') center/cover fixed}button{padding:12px 16px;border:0;border-radius:12px;background:rgba(15,23,42,.85);color:#fff;margin:4px;cursor:pointer}button.active{background:#2563eb}.card{background:rgba(15,23,42,.85);padding:16px;margin:10px 0;border-radius:14px;cursor:pointer;font-size:20px}small{color:#cbd5e1;font-size:14px}nav{position:fixed;bottom:0;right:0;left:0;background:rgba(2,6,23,.95);padding:14px;display:flex;justify-content:space-around}nav a{color:#fff;text-decoration:none}</style></head>
+<body>
+<h1 data-i18n="languagesTitle">🌍 اختار اللغة</h1>
+<h2 data-i18n="chooseTrack">اختار المسار</h2>
+<div>
+<button id="btn-kids" onclick="setTrack('kids')"><span data-i18n="kids">أطفال</span> ⏱️ 35</button>
+<button id="btn-youth" onclick="setTrack('youth')"><span data-i18n="youth">شباب</span> ⏱️ 50</button>
+<button id="btn-adults" onclick="setTrack('adults')"><span data-i18n="adults">كبار</span> ⏱️ 60</button>
+</div>
+<div id="langs"></div>
+<nav><a href="index.html" data-i18n="home">🏠 الرئيسية</a><a href="languages.html" data-i18n="languages">🌍 اللغات</a><a href="settings.html" data-i18n="settings">⚙️ الإعدادات</a></nav>
+<script src="lang.js"></script>
+<script>
+let track=localStorage.getItem('track')||'kids';
+const languages=[['english','🇬🇧'],['french','🇫🇷'],['german','🇩🇪'],['spanish','🇪🇸'],['italian','🇮🇹'],['chinese','🇨🇳'],['japanese','🇯🇵'],['korean','🇰🇷'],['turkish','🇹🇷'],['russian','🇷🇺']];
+function setTrack(key){track=key;localStorage.setItem('track',key);showLanguages()}
+function showLanguages(){
+ ['kids','youth','adults'].forEach(k=>document.getElementById('btn-'+k).classList.toggle('active',k===track));
+ document.getElementById('langs').innerHTML=languages.map(([lang,flag])=>'<div class="card" onclick="location.href=\'language.html?lang='+lang+'&track='+track+'\'">'+flag+' '+t(lang)+'<br><small>'+t('track')+' '+t(track)+' | 15 × 30 × 7</small></div>').join('');
+}
+showLanguages();
+</script>
+</body></html>

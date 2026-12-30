@@ -1,31 +1,78 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lingvora</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet"><style>*{box-sizing:border-box}body{margin:0;background:url('bg-lessons.png') center/cover fixed #04101f;font-family:Cairo;color:#fff;padding:18px;text-align:center}.box{max-width:540px;margin:auto;background:rgba(11,44,77,.96);border:2px solid #174a75;border-radius:22px;padding:20px}h1{color:#2ee6a8}.tabs{display:flex;gap:8px}button{width:100%;padding:14px;border:0;border-radius:15px;background:linear-gradient(90deg,#25b7ff,#2ee6a8);font-family:Cairo;font-size:17px;font-weight:900;margin-top:10px;cursor:pointer}.unit{background:#123a5f;color:#fff;text-align:right}.word{background:#123a5f;border:2px solid #174a75;border-radius:16px;padding:14px;margin-top:10px;font-size:20px;font-weight:900;cursor:pointer}.big{font-size:42px;color:#2ee6a8;font-weight:900}.hide{display:none}</style></head><body><div class="box" id="home"><h1 id="title"></h1><p id="desc"></p><div class="tabs"><button id="t0" onclick="level(0)">مبتدئ</button><button id="t1" onclick="level(1)">متوسط</button><button id="t2" onclick="level(2)">متقدم</button></div><div id="units"></div><button onclick="location.href='languages.html'">🌍 رجوع للغات</button><button class="unit" onclick="location.href='settings.html'">⚙️ الإعدادات</button></div><div class="box hide" id="lesson"><h1 id="lt"></h1><p>دوس على أي كلمة عشان تسمع نطقها 🔊</p><div id="words"></div><div class="word" id="sent" onclick="speak(curSent)"></div><button onclick="quiz()">فهمت، يلا نتدرب 🚀</button><button class="unit" onclick="show('home')">رجوع للدروس</button></div><div class="box hide" id="quizBox"><h2 id="qq"></h2><div id="opts"></div><button onclick="show('lesson')">رجوع للدرس</button></div><div class="box hide" id="done"><h1>🎉 أحسنت</h1><div class="big">⭐⭐⭐</div><p id="doneTxt"></p><button onclick="nextUnit()">الدرس اللي بعده ➡️</button><button class="unit" onclick="show('home')">رجوع للدروس</button></div><div class="box hide" id="pay"><h1 id="payTitle"></h1><button class="unit" onclick="plan(99)">شهر - 99 جنيه</button><button onclick="plan(199)">3 شهور - 199 جنيه ⭐ الأكثر اختياراً</button><button class="unit" onclick="plan(499)">سنة - 499 جنيه</button><p id="chosen">اخترت باقة 199 جنيه</p><button class="unit" onclick="payNow('فودافون كاش')">🔴 فودافون كاش</button><button class="unit" onclick="payNow('أورنج كاش')">🟠 أورنج كاش</button><button class="unit" onclick="payNow('انستا باي')">🟣 انستا باي</button><button class="unit" onclick="payNow('كارت بنكي')">💳 كارت بنكي</button><button onclick="show('home')">رجوع للدروس</button></div><script>
-let age=localStorage.getItem('age'),lang=localStorage.getItem('lang')||'english',langName=localStorage.getItem('langName')||'الإنجليزية',price=199,curLevel=0,curUnit=0,curSent='';
-if(!age)location.href='index.html';
-let RAW={
-kids:{t:'🧒 إنجليزي الأطفال',d:'صور وصوت وألعاب وأغاني',u:[
-["الحروف والأصوات|A:حرف A🍎,B:حرف B🐝,C:حرف C🐱,D:حرف D🐶|A is for Apple|A يعني تفاحة","الألوان|Red:أحمر🔴,Blue:أزرق🔵,Green:أخضر🟢,Yellow:أصفر🟡|I like blue|أنا أحب الأزرق","الأرقام|One:واحد1️⃣,Two:اتنين2️⃣,Three:تلاتة3️⃣,Ten:عشرة🔟|I have two cats|عندي قطتين","الحيوانات|Cat:قطة🐱,Dog:كلب🐶,Lion:أسد🦁,Fish:سمكة🐟|The lion is big|الأسد كبير","العائلة|Mother:ماما👩,Father:بابا👨,Sister:أخت👧,Brother:أخ👦|I love my mother|أنا أحب ماما","الأكل|Apple:تفاحة🍎,Banana:موزة🍌,Milk:لبن🥛,Bread:عيش🍞|I eat an apple|أنا آكل تفاحة","جسمي|Head:رأس🗣️,Hand:إيد✋,Eye:عين👁️,Nose:مناخير👃|Touch your nose|المس مناخيرك","المدرسة|Book:كتاب📚,Pen:قلم🖊️,Bag:شنطة🎒,Teacher:مدرس👩‍🏫|This is my book|ده كتابي"],
-["الأفعال|Run:يجري🏃,Jump:ينط🤸,Sing:يغني🎤,Dance:يرقص💃|I can jump|أنا أقدر أنط","الملابس|Shirt:قميص👕,Dress:فستان👗,Hat:طاقية🧢,Shoes:جزمة👟|I wear a hat|أنا لابس طاقية","البيت|Door:باب🚪,Bed:سرير🛏️,Chair:كرسي🪑,Table:ترابيزة🍽️|Open the door|افتح الباب","الطقس|Sun:شمس☀️,Rain:مطر🌧️,Snow:تلج❄️,Wind:هوا🌬️|It is sunny today|الجو مشمس النهاردة","المشاعر|Happy:مبسوط😊,Sad:زعلان😢,Angry:غضبان😠,Tired:تعبان😴|I am happy|أنا مبسوط","جمل بسيطة|I am:أنا أكون🙋,You are:أنت تكون👉,He is:هو يكون👦,She is:هي تكون👧|She is my friend|هي صاحبتي"],
-["قصص قصيرة|Story:قصة📖,King:ملك👑,Magic:سحر✨,Friend:صاحب🧑‍🤝‍🧑|Once upon a time|كان يا ما كان","محادثة أطفال|Hello:مرحباً👋,Please:من فضلك🙏,Thanks:شكراً😊,Bye:باي👋|How are you?|عامل ايه؟","أسئلة وأجوبة|What:ايه❓,Where:فين📍,Who:مين👤,Why:ليه🤔|Where is my bag?|فين شنطتي؟","أغاني وقراءة|Song:أغنية🎵,Read:يقرأ📖,Listen:يسمع👂,Clap:يسقف👏|Sing with me|غني معايا"]]},
-teens:{t:'🎒 إنجليزي الشباب والمدارس',d:'منهج وقواعد وامتحانات ومحادثة',u:[
-["التحيات والتعارف|Hello:مرحباً👋,Name:اسم🏷️,Friend:صديق🧑‍🤝‍🧑,School:مدرسة🏫|My name is Ali|اسمي علي","المضارع البسيط|Play:يلعب⚽,Read:يقرأ📖,Write:يكتب✍️,Study:يذاكر📚|He plays football|هو يلعب كرة","كلمات المدرسة|Subject:مادة📘,Exam:امتحان📝,Homework:واجب🏠,Class:فصل🚪|I have an exam today|عندي امتحان النهاردة","القراءة|Story:قصة📖,Question:سؤال❓,Answer:إجابة✅,Word:كلمة🔤|Read the story|اقرأ القصة","الكتابة|Sentence:جملة✍️,Paragraph:فقرة📄,Letter:خطاب✉️,Idea:فكرة💡|Write a sentence|اكتب جملة"],
-["الماضي والمستقبل|Went:ذهب🚶,Saw:شاف👀,Will go:سيذهب🔜,Tomorrow:بكرة📅|I went to school yesterday|رحت المدرسة امبارح","المقارنة|Bigger:أكبر📏,Smaller:أصغر🤏,Faster:أسرع⚡,Best:الأفضل🏆|This is bigger|ده أكبر","محادثة|Agree:يوافق✅,Opinion:رأي💭,Maybe:يمكن🤔,Really:بجد😮|In my opinion|في رأيي","قطع فهم|Main idea:الفكرة الرئيسية💡,Detail:تفصيلة🔍,Title:عنوان📌,Text:نص📄|What is the main idea?|ايه الفكرة الرئيسية؟","مراجعة امتحان|Choose:اختر☑️,Correct:صح✅,Complete:أكمل✍️,Rewrite:أعد كتابة🔁|Choose the correct answer|اختر الإجابة الصح"],
-["قواعد متقدمة|Passive:مبني للمجهول🔄,Conditional:شرطي🔀,Reported:منقول💬,Relative:وصلي🔗|If I study, I will succeed|لو ذاكرت هنجح","مقالات|Introduction:مقدمة📝,Conclusion:خاتمة🏁,Argument:حجة⚖️,Example:مثال📌|For example|على سبيل المثال","استماع|Listen:يستمع👂,Speaker:متحدث🎤,Dialogue:حوار💬,Note:ملحوظة🗒️|Listen carefully|اسمع كويس","محادثة قوية|Fluent:طليق🗣️,Confident:واثق😎,Discuss:يناقش💬,Explain:يشرح📢|Can you explain?|ممكن تشرح؟","امتحانات كاملة|Score:درجة🎯,Time:وقت⏰,Pass:ينجح✅,Fail:يسقط❌|Good luck in your exam|بالتوفيق في امتحانك"]]},
-adults:{t:'💼 إنجليزي الكبار',d:'محادثة وسفر وشغل وحياة يومية',u:[
-["التحيات والتعارف|Hello:مرحباً👋,Please:من فضلك🙏,Thank you:شكراً😊,Goodbye:إلى اللقاء👋|Nice to meet you|سعيد بمقابلتك","في المطعم|Menu:قائمة الطعام📋,Water:ماء💧,Chicken:فراخ🍗,Bill:الحساب🧾|Can I have the menu?|ممكن القائمة؟","في الفندق|Room:غرفة🛏️,Key:مفتاح🔑,Reception:استقبال🛎️,Night:ليلة🌙|I have a room|عندي غرفة محجوزة","التسوق|Price:سعر💰,Cheap:رخيص🏷️,Expensive:غالي💸,Size:مقاس📏|How much is it?|بكام ده؟","المواصلات|Bus:أتوبيس🚌,Train:قطار🚆,Taxi:تاكسي🚕,Station:محطة🚉|Where is the station?|فين المحطة؟"],
-["السفر والمطار|Passport:جواز سفر🛂,Ticket:تذكرة🎫,Flight:رحلة طيران✈️,Luggage:شنط🧳|Where is my flight?|رحلتي فين؟","الشغل والمقابلات|Job:وظيفة💼,Experience:خبرة⭐,Manager:مدير👔,Salary:مرتب💵|I have experience|عندي خبرة","التليفون|Call:مكالمة📞,Number:رقم🔢,Message:رسالة💬,Busy:مشغول⏳|I will call you|هكلمك","الإيميلات|Subject:موضوع📌,Attach:يرفق📎,Reply:يرد↩️,Regards:تحياتي✉️|Please reply soon|من فضلك رد بسرعة","محادثة يومية|Today:النهاردة📅,Tomorrow:بكرة🔜,Later:بعدين⏰,Now:دلوقتي⚡|See you tomorrow|أشوفك بكرة"],
-["اجتماعات|Meeting:اجتماع🤝,Agenda:جدول أعمال📋,Decision:قرار✅,Deadline:موعد نهائي⏰|Let us start the meeting|يلا نبدأ الاجتماع","عروض تقديمية|Presentation:عرض📊,Chart:رسم بياني📈,Point:نقطة📌,Audience:جمهور👥|Next point, please|النقطة اللي بعدها","مفاوضات|Offer:عرض🤝,Deal:صفقة✅,Discount:خصم🏷️,Contract:عقد📄|We have a deal|اتفقنا","محادثة احترافية|Professional:احترافي👔,Skill:مهارة⭐,Team:فريق👥,Project:مشروع🚀|I work in a team|بشتغل في فريق","طلاقة كاملة|Fluent:طليق🗣️,Natural:طبيعي🌿,Accent:لكنة🎙️,Practice:تدريب🔁|Practice makes perfect|التدريب بيخليك ممتاز"]]}
-};
-function parse(s){let p=s.split('|');return{title:p[0],words:p[1].split(',').map(w=>{let a=w.split(':');return[a[0],a[1]]}),sent:p[2],trans:p[3]}}
-let cur=RAW[age]||RAW.kids;cur.u=cur.u.map(l=>l.map(parse));
-title.innerText=lang=='english'?cur.t:'دروس '+langName;desc.innerText=cur.d;payTitle.innerText='اشترك في '+langName+' بس';
-function level(n){curLevel=n;[0,1,2].forEach(i=>document.getElementById('t'+i).style.opacity=i==n?1:.55);units.innerHTML=cur.u[n].map((x,i)=>`<button class="unit" onclick="openUnit(${n},${i})">${i+1}. ${x.title} ${n==0&&i==0?'✅ مجاناً':localStorage.getItem('done_'+age+'_'+n+'_'+i)?'⭐':'🔒'}</button>`).join('')}
-function openUnit(n,i){curLevel=n;curUnit=i;let u=cur.u[n][i];if(!(n==0&&i==0)&&!localStorage.getItem('sub_'+lang))return show('pay');lt.innerText=u.title;words.innerHTML=u.words.map(w=>`<div class="word" onclick="speak('${w[0]}')">${w[0]}<br><small>${w[1]} 🔊</small></div>`).join('');curSent=u.sent;sent.innerHTML='💬 '+u.sent+'<br><small>'+u.trans+' 🔊</small>';show('lesson')}
-function quiz(){let u=cur.u[curLevel][curUnit],w=u.words[Math.floor(Math.random()*u.words.length)];qq.innerText=w[0]+' معناها ايه؟';opts.innerHTML=[...u.words].sort(()=>Math.random()-.5).map(o=>`<button class="unit" onclick="ans('${o[1]}','${w[1]}')">${o[1]}</button>`).join('');show('quizBox')}
-function ans(a,c){if(a!=c)return alert('غلط، حاول تاني ❤️');localStorage.setItem('done_'+age+'_'+curLevel+'_'+curUnit,1);doneTxt.innerText='خلصت درس '+cur.u[curLevel][curUnit].title+' وخدت +20 نقطة';level(curLevel);show('done')}
-function nextUnit(){if(curUnit+1<cur.u[curLevel].length)openUnit(curLevel,curUnit+1);else if(curLevel<2){level(curLevel+1);openUnit(curLevel,0)}else show('home')}
-function show(id){document.querySelectorAll('.box').forEach(b=>b.classList.add('hide'));document.getElementById(id).classList.remove('hide');window.scrollTo(0,0)}
-function speak(t){let u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}
-function plan(p){price=p;chosen.innerText='اخترت باقة '+p+' جنيه، اختار طريقة الدفع'}
-function payNow(m){alert('دي تجربة بس، الدفع الحقيقي بـ '+m+' هيتربط بعدين');localStorage.setItem('sub_'+lang,price);show('home');alert('تم فتح '+langName+' ✅')}
-level(0)
-</script></body></html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lingvora - English</title>
+<style>
+body{font-family:sans-serif;color:#fff;margin:0;padding:20px;padding-bottom:90px;background:center/cover fixed}
+button{padding:12px 16px;border:0;border-radius:12px;background:#2563eb;color:#fff}
+.card{background:rgba(15,23,42,.85);padding:16px;margin:10px 0;border-radius:14px;cursor:pointer}
+small{color:#cbd5e1}
+nav{position:fixed;bottom:0;right:0;left:0;background:rgba(2,6,23,.95);padding:14px;display:flex;justify-content:space-around}
+nav a{color:#fff;text-decoration:none}
+</style>
+</head>
+<body>
+<a href="languages.html" style="color:#fff" data-i18n="backLanguages">⬅ رجوع للغات</a>
+<h1 data-i18n="english">🇬🇧 الإنجليزي</h1>
+<div id="out">جاري تحميل المنهج...</div>
+
+<nav>
+<a href="index.html" data-i18n="home">🏠 الرئيسية</a>
+<a href="languages.html" data-i18n="languages">🌍 اللغات</a>
+<a href="settings.html" data-i18n="settings">⚙️ الإعدادات</a>
+</nav>
+
+<script src="lang.js"></script>
+<script>
+const key=new URLSearchParams(location.search).get('track')||'kids';
+const files={kids:'english-kids.js',youth:'english-youth.js',adults:'english-adults.js'};
+const times={kids:35,youth:50,adults:60};
+const track=t(key),time=times[key]||35,units=t('units'),lessons=t('lessons');
+
+// الخلفية حسب فئة السن
+document.body.style.backgroundImage="url('bg-"+key+".png')";
+
+// تحميل ملف منهج المسار
+const s=document.createElement('script');
+s.src=files[key]||files.kids;
+s.onload=showUnits;
+s.onerror=()=>document.getElementById('out').innerHTML='<div class="card">ملف المنهج لسه مش موجود: '+s.src+'</div>';
+document.body.appendChild(s);
+
+function showUnits(){
+ document.getElementById('out').innerHTML='<h2>'+t('track')+' '+track+' | '+t('day')+' ⏱️ '+time+' '+t('minute')+'</h2>'+units.map((u,i)=>
+ '<div class="card" onclick="showUnit('+i+')">'+t('unit')+' '+(i+1)+': '+u+'<br><small>30 × 7 | '+time+' '+t('minute')+' | '+t('finalTest')+'</small></div>').join('');
+}
+
+function showUnit(i){
+ let days='';
+ for(let d=1;d<=30;d++){
+  const data=curriculum[i]&&curriculum[i].days[d-1];
+  days+='<div class="card" onclick="showDay('+i+','+(d-1)+')">'+t('day')+' '+d+' ⏱️ '+time+' '+t('minute')+'<br><small>'+lessons.join(' • ')+(data?'':' | لسه بيتحضر')+'</small></div>';
+ }
+ document.getElementById('out').innerHTML=
+ '<button onclick="showUnits()">'+t('backUnits')+'</button>'+
+ '<h2>'+track+' | '+t('unit')+' '+(i+1)+': '+units[i]+'</h2>'+days+
+ '<div class="card"><b>'+t('endUnit')+'</b><br>'+t('tests')+'<br><small>'+t('scores')+'</small></div>';
+}
+
+function showDay(i,d){
+ const data=curriculum[i]&&curriculum[i].days[d];
+ if(!data){alert('اليوم ده لسه بيتحضر');return}
+ const L=data.lessons;
+ document.getElementById('out').innerHTML=
+ '<button onclick="showUnit('+i+')">⬅</button>'+
+ '<h2>'+t('day')+' '+data.day+' ⏱️ '+data.time+' '+t('minute')+'</h2>'+
+ '<div class="card"><b>'+lessons[0]+'</b><br>'+L.vocabulary.join('<br>')+'</div>'+
+ '<div class="card"><b>'+lessons[1]+'</b><br>'+L.grammar+'</div>'+
+ '<div class="card"><b>'+lessons[2]+'</b><br>'+L.reading+'</div>'+
+ '<div class="card"><b>'+lessons[3]+'</b><br>'+L.listening+'</div>'+
+ '<div class="card"><b>'+lessons[4]+'</b><br>'+L.speaking+'</div>'+
+ '<div class="card"><b>'+lessons[5]+'</b><br>'+L.writing+'</div>'+
+ '<div class="card"><b>'+lessons[6]+'</b><br>'+L.review+'</div>';
+}
+</script>
+</body>
+</html>

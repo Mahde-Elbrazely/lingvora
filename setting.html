@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lingvora - Settings</title>
+<style>body{font-family:sans-serif;color:#fff;margin:0;padding:20px;padding-bottom:90px;background:url('bg-settings.png') center/cover fixed}select{width:100%;padding:16px;font-size:18px;border-radius:12px}nav{position:fixed;bottom:0;right:0;left:0;background:rgba(2,6,23,.95);padding:14px;display:flex;justify-content:space-around}nav a{color:#fff;text-decoration:none}</style></head>
+<body>
+<a href="index.html" style="color:#fff" data-i18n="backHome">⬅ رجوع للرئيسية</a>
+<h1 data-i18n="settings">⚙️ الإعدادات</h1>
+<h2 data-i18n="interfaceLanguage">لغة الواجهة</h2>
+<select id="langSelect" onchange="changeLang(this.value)">
+<option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option>
+</select>
+<nav><a href="index.html" data-i18n="home">🏠 الرئيسية</a><a href="languages.html" data-i18n="languages">🌍 اللغات</a><a href="settings.html" data-i18n="settings">⚙️ الإعدادات</a></nav>
+<script src="lang.js"></script>
+<script>document.getElementById('langSelect').value=getLang();function changeLang(l){localStorage.setItem('lingvoraLang',l);location.reload()}</script>
+</body></html>

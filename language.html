@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lingvora</title>
+<style>body{font-family:sans-serif;color:#fff;margin:0;padding:20px;padding-bottom:90px;background:center/cover fixed}button{padding:12px 16px;border:0;border-radius:12px;background:#2563eb;color:#fff}.card{background:rgba(15,23,42,.85);padding:16px;margin:10px 0;border-radius:14px;cursor:pointer}small{color:#cbd5e1}nav{position:fixed;bottom:0;right:0;left:0;background:rgba(2,6,23,.95);padding:14px;display:flex;justify-content:space-around}nav a{color:#fff;text-decoration:none}.speak{padding:4px 10px;margin:4px;border-radius:50%;background:#fff;font-size:18px;cursor:pointer}</style></head>
+<body>
+<a href="languages.html" style="color:#fff" data-i18n="backLanguages">⬅ رجوع للغات</a>
+<h1 id="title"></h1><div id="out"></div>
+<nav><a href="index.html" data-i18n="home">🏠 الرئيسية</a><a href="languages.html" data-i18n="languages">🌍 اللغات</a><a href="settings.html" data-i18n="settings">⚙️ الإعدادات</a></nav>
+<script src="lang.js"></script>
+<script src="curricula.js"></script>
+<script>
+const p=new URLSearchParams(location.search);
+const lang=p.get('lang')||'english',key=p.get('track')||'kids';
+const times={kids:35,youth:50,adults:60};
+const lessonTimes={kids:[7,5,5,5,5,4,4],youth:[10,8,7,7,8,5,5],adults:[12,10,8,8,10,6,6]};
+const flags={english:'🇬🇧',french:'🇫🇷',german:'🇩🇪',spanish:'🇪🇸',italian:'🇮🇹',chinese:'🇨🇳',japanese:'🇯🇵',korean:'🇰🇷',turkish:'🇹🇷',russian:'🇷🇺'};
+const speechLang={english:'en-US',french:'fr-FR',german:'de-DE',spanish:'es-ES',italian:'it-IT',chinese:'zh-CN',japanese:'ja-JP',korean:'ko-KR',turkish:'tr-TR',russian:'ru-RU'};
+const track=t(key),time=times[key],lt=lessonTimes[key],lessons=t('lessons');
+const curriculum=buildCurriculum(lang,key);
+document.body.style.backgroundImage="url('bg-"+key+".png')";
+document.getElementById('title').textContent=flags[lang]+' '+t(lang);
+
+function speakText(encoded){
+ const text=decodeURIComponent(encoded).split('=')[0].replace(/⭐|🔊/g,'').trim();
+ if(!text)return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang=speechLang[lang]||'en-US';
+ u.rate=key==='kids'?0.75:0.85;
+ const voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith(u.lang.slice(0,2)));
+ if(voice)u.voice=voice;
+ speechSynthesis.speak(u);
+}
+speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+function speakBtn(text){
+ return ' <button class="speak" onclick="event.stopPropagation();speakText(\''+encodeURIComponent(text)+'\')">🔊</button>';
+}
+
+function showUnits(){
+ document.getElementById('out').innerHTML='<h2>'+t('track')+' '+track+' | '+t('day')+' ⏱️ '+time+' '+t('minute')+'</h2>'+curriculum.map((u,i)=>'<div class="card" onclick="showUnit('+i+')">'+t('unit')+' '+(i+1)+': '+u.unit+'<br><small>30 '+t('day')+' × 7 | ⏱️ '+time+' '+t('minute')+' | '+t('finalTest')+'</small></div>').join('');
+}
+function showUnit(i){
+ let days='';
+ for(let d=1;d<=30;d++)days+='<div class="card" onclick="showDay('+i+','+(d-1)+')">'+t('day')+' '+d+' ⏱️ '+time+' '+t('minute')+'<br><small>'+lessons.map((l,j)=>l+' '+lt[j]).join(' • ')+' '+t('minute')+'</small></div>';
+ document.getElementById('out').innerHTML='<button onclick="showUnits()">'+t('backUnits')+'</button><h2>'+track+' | '+t('unit')+' '+(i+1)+': '+curriculum[i].unit+'</h2>'+days+'<div class="card"><b>'+t('endUnit')+'</b><br>'+t('tests')+'<br><small>'+t('scores')+'</small></div>';
+}
+function showDay(i,d){
+ const data=curriculum[i].days[d],L=data.lessons;
+ const vocab=L.vocabulary.map(v=>v+(v.includes('=')?speakBtn(v):'')).join('<br>');
+ const content=[vocab,L.grammar,L.reading,L.listening,L.speaking,L.writing,L.review];
+ document.getElementById('out').innerHTML='<button onclick="showUnit('+i+')">⬅</button><h2>'+t('day')+' '+data.day+' ⏱️ '+data.time+' '+t('minute')+'</h2>'+lessons.map((l,j)=>'<div class="card"><b>'+(j+1)+'. '+l+' ⏱️ '+lt[j]+' '+t('minute')+'</b><br>'+content[j]+'</div>').join('')+'<div class="card">⭐ '+t('day')+' '+data.day+' = '+lt.join(' + ')+' = '+data.time+' '+t('minute')+'</div>';
+}
+showUnits();
+</script>
+</body></html>
